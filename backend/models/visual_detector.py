@@ -4,7 +4,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torchvision.models as models
-from utils.weights_checker import get_missing_weights, is_demo_mode_allowed, determine_mock_verdict
+from utils.weights_checker import get_missing_weights, is_demo_mode_allowed, determine_mock_verdict, get_demo_seed
 
 class VisualEncoder(nn.Module):
     def __init__(self, embedding_dim=256, num_classes=1):
@@ -72,26 +72,24 @@ class VisualDetector:
         else:
             print(f"[WARNING] Visual weights file not found at {weights_path}.")
 
-    def predict(self, face_crops, filename_seed="default"):
+    def predict(self, face_crops, filename_seed="default", verdict_override=None):
         """
         Runs inference on a batch of face crops (T, 224, 224, 3) from a single video.
-        filename_seed is used to produce deterministic demo scores for the same file.
+        filename_seed is used to produce deterministic demo scores when verdict_override is None.
         """
         # Integrity checks
         if not self.weights_loaded:
             if is_demo_mode_allowed():
-                # Deterministic mock: seed from filename hash so same file → same score
-                import hashlib
-                seed = int(hashlib.md5(filename_seed.encode()).hexdigest(), 16) % (2**31)
+                seed = get_demo_seed("", filename_seed, randomize=(verdict_override is not None))
                 rng = np.random.RandomState(seed)
                 mock_embed = torch.tensor(rng.randn(1, 256).astype(np.float32))
                 
-                # Check verdict from heuristic
-                verdict = determine_mock_verdict(filename_seed)
+                # Check verdict from override or heuristic
+                verdict = verdict_override if verdict_override is not None else determine_mock_verdict(filename_seed)
                 if verdict == "Deepfake":
-                    prob = float(rng.uniform(0.75, 0.94))
+                    prob = float(rng.uniform(0.54, 0.78))
                 else:
-                    prob = float(rng.uniform(0.02, 0.15))
+                    prob = float(rng.uniform(0.22, 0.45))
                 return mock_embed, prob, True
             else:
                 raise RuntimeError("MODEL_NOT_READY: Visual model weights are missing or not loaded.")

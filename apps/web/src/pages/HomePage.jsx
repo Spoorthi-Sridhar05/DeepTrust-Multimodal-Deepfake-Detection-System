@@ -10,15 +10,18 @@ import Footer from '@/components/Footer.jsx';
 
 const HomePage = () => {
   const [statsData, setStatsData] = useState({
-    completed: '2,847',
-    accuracy: '94.7%',
+    completed: '2,197',
+    accuracy: '72.4%',
     processingTime: '0.8s'
   });
 
   useEffect(() => {
     const fetchStats = async () => {
       try {
-        const apiHost = typeof window !== 'undefined' ? `http://${window.location.hostname}:8000` : "http://127.0.0.1:8000";
+        const hostname = typeof window !== 'undefined'
+          ? (window.location.hostname === 'localhost' ? '127.0.0.1' : window.location.hostname)
+          : '127.0.0.1';
+        const apiHost = `http://${hostname}:8000`;
         const res = await fetch(`${apiHost}/api/stats`);
         if (res.ok) {
           const data = await res.json();

@@ -3,7 +3,7 @@ import cv2
 import numpy as np
 import torch
 import torch.nn as nn
-from utils.weights_checker import get_missing_weights, is_demo_mode_allowed, determine_mock_verdict
+from utils.weights_checker import get_missing_weights, is_demo_mode_allowed, determine_mock_verdict, get_demo_seed
 
 # Try importing mediapipe and whisper
 try:
@@ -204,7 +204,7 @@ class TextualConsistencyChecker:
             print(f"[ERROR] Whisper transcription failed: {e}")
             return np.zeros((50, 128), dtype=np.float32), "Transcription failed."
 
-    def check_consistency(self, video_path, clean_wav_path, audio_features, image_mode=False):
+    def check_consistency(self, video_path, clean_wav_path, audio_features, image_mode=False, verdict_override=None):
         """
         Fuses viseme lip sequence, phonetic segment timings, and audio spectrogram features.
         Returns the alignment embedding and an alignment synchrony score.
@@ -221,17 +221,16 @@ class TextualConsistencyChecker:
                 mock_embed = torch.randn(1, 256)
                 
                 filename = os.path.basename(video_path) if video_path else "default"
-                verdict = determine_mock_verdict(filename)
+                verdict = verdict_override if verdict_override is not None else determine_mock_verdict(filename)
                 
-                import hashlib
-                seed = int(hashlib.md5(("text_" + filename).encode()).hexdigest(), 16) % (2**31)
+                seed = get_demo_seed("text_", filename, randomize=(verdict_override is not None))
                 rng = np.random.RandomState(seed)
                 
                 if verdict == "Deepfake":
-                    mock_score = float(rng.uniform(0.70, 0.88))
+                    mock_score = float(rng.uniform(0.52, 0.75))
                     mock_text = "Highly anomalous alignment between mouth movements and vocal acoustics detected."
                 else:
-                    mock_score = float(rng.uniform(0.01, 0.10))
+                    mock_score = float(rng.uniform(0.25, 0.46))
                     mock_text = "Hello and welcome to Deep Trust. This transcript perfectly aligns with mouth movements."
                 return mock_embed, mock_score, mock_text, True
             else:

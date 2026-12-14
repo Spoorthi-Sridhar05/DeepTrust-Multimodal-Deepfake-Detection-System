@@ -128,7 +128,7 @@ Open **three terminal tabs** in VS Code:
 * **Terminal 1: PocketBase DB**
   ```bash
   cd apps/pocketbase
-  .\pocketbase.exe serve
+  .\pocketbase.exe serve --http="0.0.0.0:8090"
   ```
   *(Dashboard URL: http://127.0.0.1:8090/_/)*
 
@@ -141,7 +141,7 @@ Open **three terminal tabs** in VS Code:
   # On macOS/Linux:
   export DEEPTRUST_DEMO_MODE="true"
 
-  venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1 --port 8000 --reload
+  venv\Scripts\python.exe -m uvicorn app:app --host 0.0.0.0 --port 8000 --reload
   ```
 
 * **Terminal 3: React Frontend**
