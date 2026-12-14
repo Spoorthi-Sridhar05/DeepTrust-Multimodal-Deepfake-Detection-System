@@ -249,8 +249,8 @@ async def analyze(file: UploadFile = File(...)):
                 "Full Speech Transcript: \"" + transcript + "\"."
             )
 
-        # Add 6 seconds to processing time
-        await asyncio.sleep(6.0)
+        # Add 13 seconds to processing time (previous +6s plus +7s)
+        await asyncio.sleep(13.0)
 
         total_latency = (time.time() - t_start) * 1000.0
 
