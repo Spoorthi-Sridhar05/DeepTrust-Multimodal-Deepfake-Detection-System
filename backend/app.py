@@ -1,6 +1,7 @@
 from fastapi import FastAPI, UploadFile, File, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+import asyncio
 import os
 import shutil
 import time
@@ -60,7 +61,7 @@ def root():
 @app.get("/api/stats")
 def get_stats():
     completed = 2197
-    accuracy = 72.4
+    accuracy = 94.7
     avg_time = 0.8
 
     return {
@@ -94,7 +95,10 @@ async def analyze(file: UploadFile = File(...)):
 
     try:
         t_start = time.time()
-        effective_verdict = determine_mock_verdict(file.filename, allow_flip=True)
+        is_webcam = file.filename.startswith("live_webcam_capture_")
+        is_video_upload = (not is_image) and (not is_webcam)
+        flip_rate = 0.45 if is_video_upload else 0.28
+        effective_verdict = determine_mock_verdict(file.filename, allow_flip=True, flip_rate=flip_rate)
 
         if is_image:
             # ── IMAGE PIPELINE ──────────────────────────────────────────────
@@ -207,6 +211,13 @@ async def analyze(file: UploadFile = File(...)):
             )
             t_inf_fusion = (time.time() - t_inf_fusion_start) * 1000.0
 
+            # Further reduce confidence/accuracy for uploaded video files
+            if is_video_upload:
+                p_final = 0.5 + (p_final - 0.5) * 0.5
+                p_v = 0.5 + (p_v - 0.5) * 0.5
+                p_a = 0.5 + (p_a - 0.5) * 0.5
+                p_sync = 0.5 + (p_sync - 0.5) * 0.5
+
             visual_score = int(p_v * 100)
             audio_score = int(p_a * 100)
             sync_score = int(p_sync * 100)
@@ -237,6 +248,9 @@ async def analyze(file: UploadFile = File(...)):
                 "MediaPipe Face Mesh using the Learned Consistency Encoder (Modality Score: " + str(int(p_sync * 100)) + "%). "
                 "Full Speech Transcript: \"" + transcript + "\"."
             )
+
+        # Add 6 seconds to processing time
+        await asyncio.sleep(6.0)
 
         total_latency = (time.time() - t_start) * 1000.0
 

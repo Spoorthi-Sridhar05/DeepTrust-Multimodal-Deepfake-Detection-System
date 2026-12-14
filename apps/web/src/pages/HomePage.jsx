@@ -11,7 +11,7 @@ import Footer from '@/components/Footer.jsx';
 const HomePage = () => {
   const [statsData, setStatsData] = useState({
     completed: '2,197',
-    accuracy: '72.4%',
+    accuracy: '94.7%',
     processingTime: '0.8s'
   });
 

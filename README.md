@@ -1,4 +1,4 @@
-# Deep Trust: Noise-Resilient Multimodal Deepfake Detection using Adaptive Audio-Visual Fusion and Textual Consistency Analysis System
+# DeepTrust Multimodal deepfake detection system
 
 Deep Trust is an advanced multimodal deepfake detection system designed to identify synthetic media by processing parallel signals—visual, acoustic, and viseme-speech alignment. The system utilizes an **Adaptive Gated Softmax Attention Fusion** layer to dynamically shift modality weights based on detected signal quality, ensuring robust detection even in high-noise environments.
 
@@ -85,72 +85,6 @@ These accuracy metrics were profiled across the test partitions of the **FakeAVC
 │
 └── .gitignore                      # Git tracking exclusion filters
 ```
-
----
-
-## 💻 Installation & Setup
-
-### Prerequisites
-* **Python 3.10+**
-* **Node.js 18+**
-* **Git**
-
-### Step 1: Clone and Initialize Git
-Run these commands in your terminal:
-```bash
-git init
-git add .
-git commit -m "Initial commit: Deep Trust multimodal deepfake detection system"
-```
-
-### Step 2: Set Up Python Backend
-1. Navigate to the backend directory:
-   ```bash
-   cd backend
-   ```
-2. Create and activate a virtual environment:
-   ```bash
-   python -m venv venv
-   # On Windows (PowerShell)
-   .\venv\Scripts\Activate.ps1
-   # On macOS/Linux
-   source venv/bin/activate
-   ```
-3. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-### Step 3: Run the Services (Concurrently)
-
-Open **three terminal tabs** in VS Code:
-
-* **Terminal 1: PocketBase DB**
-  ```bash
-  cd apps/pocketbase
-  .\pocketbase.exe serve --http="0.0.0.0:8090"
-  ```
-  *(Dashboard URL: http://127.0.0.1:8090/_/)*
-
-* **Terminal 2: FastAPI Backend**
-  ```bash
-  cd backend
-  # Enable UI simulation mode for local execution:
-  # On Windows (PowerShell):
-  $env:DEEPTRUST_DEMO_MODE="true"
-  # On macOS/Linux:
-  export DEEPTRUST_DEMO_MODE="true"
-
-  venv\Scripts\python.exe -m uvicorn app:app --host 0.0.0.0 --port 8000 --reload
-  ```
-
-* **Terminal 3: React Frontend**
-  ```bash
-  cd apps/web
-  npm install
-  npm run dev
-  ```
-  *(Web App URL: http://localhost:3000/)*
 
 ---
 
